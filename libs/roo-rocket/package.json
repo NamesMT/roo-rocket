@@ -9,7 +9,7 @@
   "homepage": "https://github.com/namesmt/roo-rocket#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/namesmt/roo-rocket.git"
+    "url": "git+https://github.com/NamesMT/roo-rocket.git"
   },
   "bugs": "https://github.com/namesmt/roo-rocket/issues",
   "sideEffects": false,

@@ -22,6 +22,11 @@ on:
         description: Version to release, without a leading v (e.g. 0.2.0)
         required: true
         type: string
+      publish-only:
+        description: Retry npm for the existing GitHub release without changing its tag
+        required: false
+        type: boolean
+        default: false
       dry-run:
         description: Stop before pushing, releasing and publishing
         required: false
@@ -69,7 +74,30 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      - name: Verify existing release for npm retry
+        if: inputs.publish-only
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MANIFEST: libs/roo-rocket/package.json
+        run: |
+          set -euo pipefail
+          jq -e --arg v "$VERSION" '.version == $v' "$MANIFEST"
+          git merge-base --is-ancestor "refs/tags/$TAG" HEAD
+          gh release view "$TAG" --json isDraft,tagName |
+            jq -e --arg tag "$TAG" '.tagName == $tag and (.isDraft | not)'
+
+          # Only the release workflow and repository URL may differ from the tag.
+          git diff --exit-code "refs/tags/$TAG" HEAD -- . \
+            ':(exclude).github/workflows/release.yml' ":(exclude)$MANIFEST"
+          git show "refs/tags/$TAG:$MANIFEST" | jq -S 'del(.repository.url)' > "$RUNNER_TEMP/tag.json"
+          jq -S 'del(.repository.url)' "$MANIFEST" | diff -u "$RUNNER_TEMP/tag.json" -
+
+          name=$(jq -r .name "$MANIFEST")
+          curl -fsSL "https://registry.npmjs.org/$name" |
+            jq -e --arg v "$VERSION" '.versions | type == "object" and (has($v) | not)'
+
       - name: Check the requested version
+        if: ${{ !inputs.publish-only }}
         run: node scripts/check-release-version.mjs "$VERSION"
 
       - name: Lint, types and tests
@@ -88,7 +116,12 @@ jobs:
             package/dist/index.cjs \
             package/dist/cli-entry.mjs
 
+          # npm checks this URL case-sensitively against GitHub OIDC provenance.
+          tar -xOzf "$out"/*.tgz package/package.json |
+            jq -e --arg url "git+https://github.com/$GITHUB_REPOSITORY.git" '.repository.url == $url'
+
       - name: Changelog, version bump, commit and tag
+        if: ${{ !inputs.publish-only }}
         run: |
           # the runner has no git identity, and changelogen will happily exit 0 after a
           # failed commit — so set one, then assert the release actually happened
@@ -107,13 +140,13 @@ jobs:
         run: node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/release-notes.md"
 
       - name: Push the commit and the tag
-        if: ${{ !inputs.dry-run }}
+        if: ${{ !inputs.dry-run && !inputs.publish-only }}
         run: |
           # Refuse to publish untested changes if main advanced during validation.
           git push --atomic --no-follow-tags origin HEAD:refs/heads/main "refs/tags/$TAG"
 
       - name: Create the GitHub release
-        if: ${{ !inputs.dry-run }}
+        if: ${{ !inputs.dry-run && !inputs.publish-only }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
