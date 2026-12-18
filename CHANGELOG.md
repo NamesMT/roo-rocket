@@ -1,6 +1,24 @@
 # Changelog
 
 
+## v0.5.2
+
+[compare changes](https://github.com/namesmt/roo-rocket/compare/v0.5.1...v0.5.2)
+
+### 🩹 Fixes
+
+- Validate marketplace filenames and replace only the final output suffix ([52bf95a](https://github.com/namesmt/roo-rocket/commit/52bf95a))
+- Preserve existing marketplace settings and replace complete server entries ([5cf8c94](https://github.com/namesmt/roo-rocket/commit/5cf8c94))
+- Validate packed entry points across npm 11 and 12 ([c2dedde](https://github.com/namesmt/roo-rocket/commit/c2dedde))
+
+### 🤖 CI
+
+- Validate release contents and publish from a manual workflow ([acfb92f](https://github.com/namesmt/roo-rocket/commit/acfb92f))
+
+### ❤️ Contributors
+
+- Trung Dang ([@NamesMT](https://github.com/NamesMT))
+
 ## v0.5.1
 
 [compare changes](https://github.com/namesmt/roo-rocket/compare/v0.5.0...v0.5.1)
