@@ -80,8 +80,13 @@ jobs:
       - name: Build and validate package contents
         working-directory: libs/roo-rocket
         run: |
-          npm pack --dry-run --json > "$RUNNER_TEMP/package.json"
-          jq -e '.[0].files | any(.path | startswith("dist/"))' "$RUNNER_TEMP/package.json"
+          # Inspect the archive directly. npm 11 and 12 use different pack JSON formats.
+          out=$(mktemp -d)
+          npm pack --pack-destination "$out"
+          tar -tzf "$out"/*.tgz \
+            package/dist/index.mjs \
+            package/dist/index.cjs \
+            package/dist/cli-entry.mjs
 
       - name: Changelog, version bump, commit and tag
         run: |
