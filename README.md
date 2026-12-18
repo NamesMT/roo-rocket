@@ -66,6 +66,8 @@ npx roo-rocket --repo="NamesMT/config-packs"
 # Nothing more, enjoy :)
 ```
 
+For global Marketplace installs, pass `--mp` a JSON object with `target` set to `global` and `globalFileNames.mcp` and `globalFileNames.mode` set to plain filenames. Use `--cwd` to select the output directory.
+
 ### For creators (trainers)
 
 * There are two ways to start:

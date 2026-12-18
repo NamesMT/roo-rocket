@@ -2,7 +2,7 @@ import type { MarketplaceContext } from '~/rr/marketplace'
 import { Buffer } from 'node:buffer'
 import { Hookable } from 'hookable'
 import { describe, expect, it, vi } from 'vitest'
-import { registerMarketplaceHooks } from '~/rr/marketplace'
+import { assertsMpContext, registerMarketplaceHooks } from '~/rr/marketplace'
 
 describe('registerMarketplaceHooks', () => {
   it('should register hooks without errors', () => {
@@ -90,5 +90,22 @@ describe('registerMarketplaceHooks', () => {
       await hookable.callHook('onFileOutput', stateMode)
       expect(stateMode.filePath).toBe('/output/path/.roomodes') // Should not change
     })
+  })
+})
+
+describe('marketplace output names', () => {
+  it.each(['../other', 'nested/name', 'nested\\name', '..', '.', '', ' ', 123, null])('rejects invalid filenames (%s)', (mcp) => {
+    expect(() => assertsMpContext({ target: 'global', globalFileNames: { mcp, mode: 'modes' } })).toThrow(/mcp/)
+  })
+
+  it('only replaces the final suffix and treats the name literally', async () => {
+    const hooks = new Hookable()
+    registerMarketplaceHooks(hooks, {
+      target: 'global',
+      globalFileNames: { mode: 'user-$&.json', mcp: 'mcp.json' },
+    })
+    const state = { filePath: '/output/.roomodes-backup/.roomodes', content: Buffer.from('') }
+    await hooks.callHook('onFileOutput', state)
+    expect(state.filePath).toBe('/output/.roomodes-backup/user-$&.json')
   })
 })

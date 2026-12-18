@@ -18,43 +18,47 @@ export type MarketplaceContext = (
   }
 )
 
-export function assertsMpContext(context: MarketplaceContext): asserts context is MarketplaceContext {
-  // ### Target
-  if (!context.target)
+function isFileName(value: unknown): value is string {
+  return typeof value === 'string' && value.trim() !== '' && value !== '.' && value !== '..'
+    && !value.includes('/') && !value.includes('\\') && !value.includes('\0')
+}
+
+export function assertsMpContext(context: unknown): asserts context is MarketplaceContext {
+  if (!context || typeof context !== 'object' || !('target' in context))
     throw new Error('`target` is required')
 
-  if (context.target !== 'global' && context.target !== 'project')
-    throw new Error('`target` must be either "global" or "local"')
+  if (context.target === 'project')
+    return
+  if (context.target !== 'global')
+    throw new Error('`target` must be either "global" or "project"')
 
-  // ### Global File Names
-  if (context.target === 'global') {
-    if (!context.globalFileNames)
-      throw new Error('`globalFileNames` is required when `target` is "global"')
+  if (!('globalFileNames' in context) || !context.globalFileNames || typeof context.globalFileNames !== 'object')
+    throw new Error('`globalFileNames` is required when `target` is "global"')
 
-    if (!context.globalFileNames.mcp)
-      throw new Error('`globalFileNames.mcp` is required')
-
-    if (!context.globalFileNames.mode)
-      throw new Error('`globalFileNames.mode` is required')
-  }
+  const names = context.globalFileNames
+  if (!('mcp' in names) || !isFileName(names.mcp))
+    throw new Error('`globalFileNames.mcp` must be a filename')
+  if (!('mode' in names) || !isFileName(names.mode))
+    throw new Error('`globalFileNames.mode` must be a filename')
 }
 
 export function registerMarketplaceHooks(hookable: NonNullable<UnpackOptions['hookable']>, context: MarketplaceContext) {
+  assertsMpContext(context)
+  if (context.target === 'project')
+    return
+
+  const { mcp, mode } = context.globalFileNames
+  const allowedFiles = new Set(['.roo/mcp.json', '.roomodes'])
   hookable.hook('onFrameFile', ({ filePath, skipFile }) => {
-    const allowedFiles = new Set(['.roo/mcp.json', '.roomodes'])
-    if (context.target === 'global') {
-      if (!allowedFiles.has(filePath)) {
-        logger.warn(`Unsupported file for global installation: ${filePath}, skipping...`)
-        skipFile()
-      }
+    if (!allowedFiles.has(filePath)) {
+      logger.warn(`Unsupported file for global installation: ${filePath}, skipping...`)
+      skipFile()
     }
   })
   hookable.hook('onFileOutput', (state) => {
-    if (context.target === 'global') {
-      if (state.filePath.endsWith('/.roo/mcp.json'))
-        state.filePath = state.filePath.replace('.roo/mcp.json', context.globalFileNames.mcp)
-      else if (state.filePath.endsWith('/.roomodes'))
-        state.filePath = state.filePath.replace('.roomodes', context.globalFileNames.mode)
-    }
+    if (state.filePath.endsWith('/.roo/mcp.json'))
+      state.filePath = state.filePath.slice(0, -'.roo/mcp.json'.length) + mcp
+    else if (state.filePath.endsWith('/.roomodes'))
+      state.filePath = state.filePath.slice(0, -'.roomodes'.length) + mode
   })
 }
