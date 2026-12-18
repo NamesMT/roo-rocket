@@ -42,7 +42,7 @@
     "build": "unbuild",
     "bumpp": "pnpm dlx bumpp --no-commit --no-tag --no-push",
     "doPublish": "pnpm publish",
-    "prepublishOnly": "pnpm run build"
+    "prepack": "pnpm run build 1>&2"
   },
   "dependencies": {
     "citty": "^0.1.6",

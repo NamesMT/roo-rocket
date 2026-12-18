@@ -84,6 +84,12 @@ Choose different filenames for the two settings files. Installing a pack replace
     if you don't yet have a handy zipper.)*
 * Users can now use the `roo-rocket` CLI to install your configurations.
 
+## Releasing
+
+Maintainers can run [Release](https://github.com/NamesMT/roo-rocket/actions/workflows/release.yml) on `main` with a higher version such as `1.2.3` or `1.2.3-rc.1`. Select **dry-run** to test the build, version bump and release notes without pushing or publishing.
+
+Before the first live run, configure npm trusted publishing for this repository and `release.yml`. The workflow pushes the release commit and tag together, creates the GitHub release and publishes to npm. Prereleases use the `next` tag.
+
 ## License
 
 [Apache 2.0 © 2025 NamesMT](./LICENSE)

@@ -1,0 +1,147 @@
+name: Release
+
+# Manual, version-first release. Dispatch with the version to ship:
+#   * verifies the version, then lints, type-checks and tests
+#   * changelogen derives the changelog from conventional commits, bumps package.json,
+#     commits and tags `v<version>`
+#   * the commit and tag are pushed, and a GitHub release is created from the changelog section
+#   * the package is published to npm with trusted publishing (OIDC — no token)
+#
+# One-time setup before the first run:
+#   * publish the package once by hand: npm only lets you configure a trusted publisher for a
+#     package that already exists
+#   * on npmjs.com → the package → Settings → Trusted Publisher, add this repository with the
+#     workflow filename `release.yml`
+#   * a public repository gives `npm publish --provenance` an attestation that links the tarball
+#     to this workflow run (drop the flag if the repository is ever made private again)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, without a leading v (e.g. 0.2.0)
+        required: true
+        type: string
+      dry-run:
+        description: Stop before pushing, releasing and publishing
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      TAG: v${{ inputs.version }}
+      # The version check rejects build metadata, so only prereleases contain a hyphen.
+      PRERELEASE: ${{ contains(inputs.version, '-') }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # changelogen needs the tags and the history to build the changelog
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          # never cache in a release build
+          package-manager-cache: false
+
+      - name: Use a recent npm (trusted publishing needs >= 11.5.1)
+        run: npm install -g npm@latest
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Check the requested version
+        run: node scripts/check-release-version.mjs "$VERSION"
+
+      - name: Lint, types and tests
+        run: |
+          node scripts/verify-release.mjs
+          pnpm run check
+
+      - name: Build and validate package contents
+        working-directory: libs/roo-rocket
+        run: |
+          npm pack --dry-run --json > "$RUNNER_TEMP/package.json"
+          jq -e '.[0].files | any(.path | startswith("dist/"))' "$RUNNER_TEMP/package.json"
+
+      - name: Changelog, version bump, commit and tag
+        run: |
+          # the runner has no git identity, and changelogen will happily exit 0 after a
+          # failed commit — so set one, then assert the release actually happened
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          test "$(node -p "require('./libs/roo-rocket/package.json').version")" = "$(node -p "require('./package.json').version")"
+          npx -y changelogen@latest --bump -r "$VERSION" --clean --hideAuthorEmail
+          (cd libs/roo-rocket && npm pkg set "version=$VERSION")
+          git add CHANGELOG.md package.json libs/roo-rocket/package.json
+          git commit -m "chore(release): $TAG"
+          git tag -a "$TAG" -m "$TAG"
+          git tag --points-at HEAD | grep -qx "$TAG" || { echo "::error::changelogen did not create $TAG on a release commit"; exit 1; }
+          test "$(node -p "require('./package.json').version")" = "$VERSION" || { echo "::error::package.json was not bumped to $VERSION"; exit 1; }
+
+      - name: Validate release notes
+        run: node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/release-notes.md"
+
+      - name: Push the commit and the tag
+        if: ${{ !inputs.dry-run }}
+        run: |
+          # Refuse to publish untested changes if main advanced during validation.
+          git push --atomic --no-follow-tags origin HEAD:refs/heads/main "refs/tags/$TAG"
+
+      - name: Create the GitHub release
+        if: ${{ !inputs.dry-run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$TAG" --prerelease="$PRERELEASE" \
+            --title "$TAG" \
+            --verify-tag --notes-file "$RUNNER_TEMP/release-notes.md"
+
+      - name: Publish to npm
+        working-directory: libs/roo-rocket
+        if: ${{ !inputs.dry-run }}
+        run: |
+          tag_args=()
+          if [[ "$PRERELEASE" == true ]]; then tag_args=(--tag next); fi
+          npm publish --access public --provenance "${tag_args[@]}"
+          # a trusted publisher can be configured to stage instead of publishing live, in which
+          # case npm accepts the upload and holds it for approval. Verify, and say which it was.
+          for attempt in 1 2 3 4 5 6; do
+            if npm view "$(node -p "require('./package.json').name")@$VERSION" version >/dev/null 2>&1; then
+              echo "live on npm: $(node -p "require('./package.json').name")@$VERSION"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::warning::$VERSION is not visible on the registry yet — check npmjs.com for a staged publish waiting for approval"
+
+      - name: Summary
+        run: |
+          {
+            echo "### $TAG$( [ "${{ inputs.dry-run }}" = "true" ] && echo ' (dry run)')"
+            echo
+            if [[ "$PRERELEASE" == true ]]; then
+              echo "GitHub prerelease · npm tag \`next\`"
+              echo
+            fi
+            echo "Package: \`roo-rocket@$VERSION\`"
+          } >> "$GITHUB_STEP_SUMMARY"
