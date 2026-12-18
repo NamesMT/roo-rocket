@@ -8,7 +8,7 @@
   },
   "devDependencies": {
     "@local/tsconfig": "workspace:*",
-    "@types/node": "^20.17.50",
+    "@types/node": "^20.19.43",
     "pathe": "^2.0.3"
   }
 }

@@ -40,6 +40,8 @@ export function assertsMpContext(context: unknown): asserts context is Marketpla
     throw new Error('`globalFileNames.mcp` must be a filename')
   if (!('mode' in names) || !isFileName(names.mode))
     throw new Error('`globalFileNames.mode` must be a filename')
+  if (names.mcp === names.mode)
+    throw new Error('MCP and mode settings require different filenames')
 }
 
 export function registerMarketplaceHooks(hookable: NonNullable<UnpackOptions['hookable']>, context: MarketplaceContext) {

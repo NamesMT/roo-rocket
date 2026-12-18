@@ -68,6 +68,8 @@ npx roo-rocket --repo="NamesMT/config-packs"
 
 For global Marketplace installs, pass `--mp` a JSON object with `target` set to `global` and `globalFileNames.mcp` and `globalFileNames.mode` set to plain filenames. Use `--cwd` to select the output directory.
 
+Choose different filenames for the two settings files. Installing a pack replaces each matching MCP server definition in full and preserves other servers and unrelated settings.
+
 ### For creators (trainers)
 
 * There are two ways to start:

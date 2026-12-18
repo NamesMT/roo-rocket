@@ -109,3 +109,7 @@ describe('marketplace output names', () => {
     expect(state.filePath).toBe('/output/.roomodes-backup/user-$&.json')
   })
 })
+
+it('keeps mode and server settings in separate files', () => {
+  expect(() => assertsMpContext({ target: 'global', globalFileNames: { mcp: 'same.json', mode: 'same.json' } })).toThrow('different filenames')
+})

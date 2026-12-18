@@ -20,22 +20,22 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "test": "turbo run test",
+    "check": "pnpm run lint && pnpm -F roo-rocket run test:types && pnpm run test",
     "lint": "turbo run lint",
     "bumpp": "turbo run bumpp",
     "doPublish": "turbo run doPublish",
     "release": "pnpm dlx changelogen@latest --release --push",
     "prepare": "simple-git-hooks"
   },
-  "dependencies": {},
   "devDependencies": {
-    "@antfu/eslint-config": "^4.13.2",
-    "eslint": "^9.27.0",
+    "@antfu/eslint-config": "^4.19.0",
+    "eslint": "^9.39.5",
     "lint-staged": "^15.5.2",
-    "simple-git-hooks": "^2.13.0",
-    "std-env": "^3.9.0",
-    "tsx": "^4.19.4",
-    "turbo": "^2.5.3",
-    "typescript": "^5.8.3"
+    "simple-git-hooks": "^2.14.0",
+    "std-env": "^3.10.0",
+    "tsx": "^4.23.16",
+    "turbo": "^2.11.17",
+    "typescript": "^5.9.3"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm lint-staged"

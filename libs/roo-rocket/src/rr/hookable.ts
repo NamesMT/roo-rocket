@@ -26,6 +26,10 @@ export function createHookable(): NonNullable<UnpackOptions['hookable']> {
 
   // Hook to allow .roomodes to be merged (it's yaml under the hood)
   instance.hook('onFileOutput', async (state) => {
+    // Keep the file's role when the Marketplace hook changes its destination.
+    if (state.filePath.endsWith('/.roo/mcp.json'))
+      state.fid = 'roo-mcp'
+
     if (state.filePath.endsWith('.roomodes')) {
       state.mergeType = 'yaml'
       state.isValidFileToMerge = true
@@ -54,20 +58,13 @@ export function createHookable(): NonNullable<UnpackOptions['hookable']> {
       }
     }
 
-    if (basename(state.filePath).includes('mcp')) {
+    if (state.fid === 'roo-mcp' || basename(state.filePath).includes('mcp')) {
       const newData = JSON.parse(state.data)
       if (newData.mcpServers) {
         const oldData = JSON.parse(await readFile(state.filePath, 'utf8'))
-        const mergedData = structuredClone(newData)
-        for (const [key, value] of Object.entries(oldData.mcpServers)) {
-          if (key in mergedData.mcpServers) {
-            logger.info(`Present mcp server entry overwritten: ${key}`)
-            continue
-          }
-
-          mergedData.mcpServers[key] = value
-        }
-
+        // An incoming server replaces its whole definition, including removed options.
+        const mergedData = defu(newData, oldData)
+        mergedData.mcpServers = { ...oldData.mcpServers, ...newData.mcpServers }
         state.mergeResult = JSON.stringify(mergedData, null, 2)
       }
     }

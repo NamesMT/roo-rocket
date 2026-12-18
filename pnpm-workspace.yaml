@@ -7,3 +7,6 @@ onlyBuiltDependencies:
   - esbuild
   - simple-git-hooks
   - unrs-resolver
+overrides:
+  # unbuild still requires TypeScript 5.
+  '@antfu/eslint-config>@vitest/eslint-plugin': 1.6.12
