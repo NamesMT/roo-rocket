@@ -163,14 +163,14 @@ jobs:
           npm publish --access public --provenance "${tag_args[@]}"
           # a trusted publisher can be configured to stage instead of publishing live, in which
           # case npm accepts the upload and holds it for approval. Verify, and say which it was.
-          for attempt in 1 2 3 4 5 6; do
+          for attempt in {1..12}; do
             if npm view "$(node -p "require('./package.json').name")@$VERSION" version >/dev/null 2>&1; then
               echo "live on npm: $(node -p "require('./package.json').name")@$VERSION"
               exit 0
             fi
-            sleep 10
+            sleep 15
           done
-          echo "::warning::$VERSION is not visible on the registry yet — check npmjs.com for a staged publish waiting for approval"
+          echo "::warning::$VERSION is still missing from npm. Check indexing and pending approvals before retrying."
 
       - name: Summary
         run: |

@@ -90,6 +90,8 @@ Maintainers can run [Release](https://github.com/NamesMT/roo-rocket/actions/work
 
 Before the first live run, configure npm trusted publishing for this repository and `release.yml`. The workflow pushes the release commit and tag together, creates the GitHub release and publishes to npm. Prereleases use the `next` tag.
 
+For an interrupted upload, check the exact version on npm and any pending approvals. Once you confirm publication failed, run **Release** on `main` with the existing version and **publish-only**. Combine it with **dry-run** to validate without uploading. Only the workflow and npm repository URL may differ from the tag.
+
 ## License
 
 [Apache 2.0 © 2025 NamesMT](./LICENSE)
