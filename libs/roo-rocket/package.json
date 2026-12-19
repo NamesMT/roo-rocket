@@ -2,7 +2,7 @@
   "name": "roo-rocket",
   "type": "module",
   "version": "0.5.2",
-  "description": "**Roo Rocket**, the all-in-one equipment that you and Roo wants!",
+  "description": "[Deprecated] Configuration packs for Roo Code. Roo Rocket is no longer maintained.",
   "author": "NamesMT <dangquoctrung123@gmail.com>",
   "license": "Apache-2.0",
   "funding": "https://github.com/sponsors/namesmt",

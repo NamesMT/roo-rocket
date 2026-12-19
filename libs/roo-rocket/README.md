@@ -1,3 +1,6 @@
+> [!WARNING]
+> **Deprecated.** Roo Code has been discontinued, and Roo Rocket is no longer maintained. Existing releases and the documentation below remain available for users maintaining older configurations. Avoid starting new projects with Roo Rocket.
+
 # roo-rocket
 
 **roo-rocket** is the core engine of `roo-rocket` monorepo, containing all of the core logics that allows you to create and ship your rocket-powered `troop` (dictionary: collective of kangaroos) to the world!

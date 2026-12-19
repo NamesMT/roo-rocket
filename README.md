@@ -1,3 +1,6 @@
+> [!WARNING]
+> **Deprecated.** Roo Code has been discontinued, and Roo Rocket is no longer maintained. Existing releases and the documentation below remain available for users maintaining older configurations. Avoid starting new projects with Roo Rocket.
+
 <div align="center">
 
 <h1>Roo Rocket</h1>
