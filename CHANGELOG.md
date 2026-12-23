@@ -1,6 +1,28 @@
 # Changelog
 
 
+## v0.5.3
+
+[compare changes](https://github.com/namesmt/roo-rocket/compare/v0.5.2...v0.5.3)
+
+### 🩹 Fixes
+
+- Match npm provenance casing and allow verified publish-only retries ([eae4aa1](https://github.com/namesmt/roo-rocket/commit/eae4aa1))
+- Update bundled config-rocket to 0.6.6 ([df1e061](https://github.com/namesmt/roo-rocket/commit/df1e061))
+
+### 📖 Documentation
+
+- Deprecate Roo Rocket following Roo Code discontinuation ([77c2a41](https://github.com/namesmt/roo-rocket/commit/77c2a41))
+
+### 🤖 CI
+
+- Allow time for npm indexing and document manual retries ([81dccf8](https://github.com/namesmt/roo-rocket/commit/81dccf8))
+
+### ❤️ Contributors
+
+- NamesMT ([@NamesMT](https://github.com/NamesMT))
+- Trung Dang ([@NamesMT](https://github.com/NamesMT))
+
 ## v0.5.2
 
 [compare changes](https://github.com/namesmt/roo-rocket/compare/v0.5.1...v0.5.2)

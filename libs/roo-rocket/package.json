@@ -1,7 +1,7 @@
 {
   "name": "roo-rocket",
   "type": "module",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "[Deprecated] Configuration packs for Roo Code. Roo Rocket is no longer maintained.",
   "author": "NamesMT <dangquoctrung123@gmail.com>",
   "license": "Apache-2.0",
