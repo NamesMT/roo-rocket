@@ -58,7 +58,7 @@
     "@namesmt/utils": "^0.5.21",
     "@types/node": "^22.20.8",
     "@vitest/coverage-v8": "^4.1.12",
-    "config-rocket": "^0.6.4",
+    "config-rocket": "^0.6.6",
     "sass": "^1.109.0",
     "terser": "^5.51.4",
     "unbuild": "^3.6.1",

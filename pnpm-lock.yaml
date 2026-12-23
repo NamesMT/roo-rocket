@@ -76,8 +76,8 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(vitest@4.1.12)
       config-rocket:
-        specifier: ^0.6.4
-        version: 0.6.4
+        specifier: ^0.6.6
+        version: 0.6.6
       sass:
         specifier: ^1.109.0
         version: 1.109.0
@@ -1341,8 +1341,8 @@ packages:
   confbox@0.3.2:
     resolution: {integrity: sha512-ZUAKhKlkCOrIGKc8cj7zek9s9z1mveHif/25nUshI2BzCRzF7KH7KHa+Lnh2ubq+e1tIlaFuP763mzW4qVoehg==}
 
-  config-rocket@0.6.4:
-    resolution: {integrity: sha512-Ik0wINl6n1tczglUFzmD1EpGLliNWF3gJ59sFJ6+Uwp2s+Mc72gcKGFWV/pMv5btC3hjmZ4Hru5rkkvoCZxCbQ==}
+  config-rocket@0.6.6:
+    resolution: {integrity: sha512-aUYt5Q20nKNLAllBsgPY38t27gkhll12NbCPmxEWgIV1L5qQxt1w659Gse0HHAsYkzMk06wIiF8AEYxj/F5z2g==}
     engines: {node: '>=20.13.1'}
     hasBin: true
 
@@ -4025,7 +4025,7 @@ snapshots:
 
   confbox@0.3.2: {}
 
-  config-rocket@0.6.4:
+  config-rocket@0.6.6:
     dependencies:
       citty: 0.1.6
       consola: 3.4.2
